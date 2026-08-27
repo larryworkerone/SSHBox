@@ -7,7 +7,7 @@ SSHBox 是一款纯本地的 SSH 客户端，面向开发者与运维。它把�
 <p align="center">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg">
   <img alt="Electron" src="https://img.shields.io/badge/Electron-44-47848F.svg">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey.svg">
   <img alt="PRs Welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg">
 </p>
 
@@ -19,7 +19,7 @@ SSHBox 是一款纯本地的 SSH 客户端，面向开发者与运维。它把�
 - **任务式侧边栏导航**：连接 / 服务器 / 命令 / 端口转发 / 密钥 / 历史，按开发者工作流组织。
 - **Raycast 式首页**：打开即「连接服务器」，输入 `ssh user@host -p 22` 一键快速连接，并展示最近连接。
 - **命令中心**：内置常用运维命令（磁盘/内存/进程/Docker），支持自定义快捷指令一键发送到终端。
-- **端口转发**：本地转发(-L)、远程转发(-R)、动态(SOCKS) 三类规则，连接建立后自动打通隧道，可随时启停。
+- **端口转发**：本地转发(-L)、远程转发(-R)，连接建立后自动打通隧道、可随时启停。
 - **密钥管理**：集中管理 SSH 私钥，支持导入带口令的加密私钥。
 - **多标签终端**：多会话标签、终端内查找、复制/粘贴、窗口自适应。
 - **连接日志**：记录本机 SSH 连接与操作事件。
@@ -32,14 +32,23 @@ SSHBox 是一款纯本地的 SSH 客户端，面向开发者与运维。它把�
 | :---: | :---: | :---: |
 | ![连接首页](docs/screenshots/home.png) | ![服务器](docs/screenshots/servers.png) | ![端口转发](docs/screenshots/forwarding.png) |
 
-*（截图请运行应用后通过 `Cmd+Shift+4` 截取并放置到 `docs/screenshots/` 目录，替换上面的占位引用）*
+## 📥 下载安装
+
+前往 [Releases](https://github.com/larryworkerone/SSHBox/releases) 下载对应平台安装包：
+
+| 平台 | 安装包 | 安装方式 |
+| --- | --- | --- |
+| macOS (Apple Silicon) | `SSHBox-1.0.0-mac-arm64.zip` | 解压后拖入「应用程序」 |
+| Windows (x64) | `SSHBox-1.0.0-win-x64.zip` | 解压后双击 `SSHBox.exe` |
+
+> 下载后请校验 SHA256（见 Release 页面说明）。
 
 ## 🚀 快速开始
 
 ### 环境要求
 
 - Node.js ≥ 18（Electron 44 自带运行时）
-- macOS 10.15+ / Windows 10+ / Linux
+- macOS 10.15+ / Windows 10+
 
 ### 安装与运行
 

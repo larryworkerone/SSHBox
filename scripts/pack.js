@@ -30,8 +30,11 @@ const OUT_ROOT = path.join(ROOT, 'release');
 
 function argVal(name) {
   const args = process.argv.slice(2);
-  const i = args.indexOf('--' + name);
-  return i >= 0 && args[i + 1] ? args[i + 1] : null;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--' + name && args[i + 1]) return args[i + 1];
+    if (args[i].startsWith('--' + name + '=')) return args[i].slice(name.length + 3);
+  }
+  return null;
 }
 const platform = argVal('platform') || process.platform;
 const arch = argVal('arch') || process.arch;
@@ -144,6 +147,7 @@ function findFile(root, name) {
 
 function findZip() {
   const searchDirs = [
+    path.join(APP_DIR, 'cache'),
     path.join(os.homedir(), 'Library', 'Caches', 'electron'),
     path.join(os.homedir(), '.cache', 'electron'),
     '/tmp',
@@ -174,9 +178,13 @@ async function main() {
   const tpl = path.join(templateTmp, 'tpl');
   fs.mkdirSync(tpl, { recursive: true });
   console.log('[pack] 解压模板...');
-  execFileSync('ditto', ['-x', '-k', zip, tpl], { stdio: 'inherit' });
+  if (platform === 'win32') {
+    execFileSync('unzip', ['-q', zip, '-d', tpl], { stdio: 'inherit' });
+  } else {
+    execFileSync('ditto', ['-x', '-k', zip, tpl], { stdio: 'inherit' });
+  }
   const templateApp = path.join(tpl, 'Electron.app');
-  if (!fs.existsSync(templateApp)) {
+  if (platform !== 'win32' && !fs.existsSync(templateApp)) {
     throw new Error('模板结构异常: ' + fs.readdirSync(tpl).join(','));
   }
 
@@ -211,6 +219,28 @@ async function main() {
   const sizeMB = (fs.statSync(asarPath).size / 1024 / 1024).toFixed(2);
   console.log('[pack] app.asar 大小:', sizeMB + ' MB');
   fs.rmSync(stagingDir, { recursive: true, force: true });
+
+  // 3) 装配（Windows）
+  if (platform === 'win32') {
+    const winDir = path.join(outDir, 'SSHBox-win32-' + arch);
+    console.log('[pack] 装配 ' + winDir + ' ...');
+    fs.rmSync(winDir, { recursive: true, force: true });
+    fs.mkdirSync(winDir, { recursive: true });
+    for (const entry of fs.readdirSync(tpl, { withFileTypes: true })) {
+      fs.cpSync(path.join(tpl, entry.name), path.join(winDir, entry.name), { recursive: true });
+    }
+    fs.renameSync(path.join(winDir, 'electron.exe'), path.join(winDir, 'SSHBox.exe'));
+    fs.rmSync(path.join(winDir, 'resources', 'default_app.asar'), { force: true });
+    fs.copyFileSync(asarPath, path.join(winDir, 'resources', 'app.asar'));
+    const ico = path.join(APP_DIR, 'build', 'icon.ico');
+    if (fs.existsSync(ico)) {
+      fs.copyFileSync(ico, path.join(winDir, 'icon.ico'));
+    }
+    fs.rmSync(templateTmp, { recursive: true, force: true });
+    console.log('\n[pack] 完成 ✅');
+    console.log('产物:', winDir);
+    return;
+  }
 
   // 3) 装配 .app
   console.log('[pack] 装配 ' + appName + ' ...');
