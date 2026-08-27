@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <title>SSHBox</title>
+  <link rel="stylesheet" href="vendor/xterm.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="31" height="31" rx="8" fill="#10182B" stroke="#2A3655"/>
+          <path d="M9 13l4.5 3.5L9 20" fill="none" stroke="#00D2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 20h7" fill="none" stroke="#00D2FF" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="25" cy="7" r="2.5" fill="#10B981"/>
+        </svg>
+        <span class="brand-name">SSHBox</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="主导航">
+        <div class="nav-group">
+          <button class="nav-item active" type="button" data-view="hosts" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><span>连接</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-label">工作区</div>
+          <button class="nav-item" type="button" data-view="servers"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></span><span>服务器</span></button>
+          <button class="nav-item" type="button" data-view="command-center"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></svg></span><span>命令</span></button>
+          <button class="nav-item" type="button" data-view="forwarding"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span><span>端口转发</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-label">管理</div>
+          <button class="nav-item" type="button" data-view="keys"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5"/></svg></span><span>密钥</span></button>
+          <button class="nav-item" type="button" data-view="logs"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span><span>历史</span></button>
+        </div>
+      </nav>
+      <div class="nav-footer">
+        <button class="nav-item" type="button" data-view="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><span>设置</span></button>
+      </div>
+      <div class="hosts-section">
+        <div class="hosts-section-head">
+          <span>服务器</span>
+          <button id="btn-quick-add" type="button" title="添加服务器" aria-label="添加服务器">+</button>
+        </div>
+        <div class="sidebar-toolbar">
+          <input id="search" type="search" placeholder="搜索主机" aria-label="搜索主机">
+        </div>
+        <div id="conn-list" class="conn-list"></div>
+        <div id="conn-count" class="count"></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main">
+      <header class="topbar">
+        <div class="topbar-title">SSHBox</div>
+      </header>
+
+      <div class="action-bar">
+        <div class="mode-tabs" id="mode-tabs">
+          <button class="workspace-tab active" type="button" data-workspace="terminal">终端</button>
+          <button class="workspace-tab" type="button" data-workspace="sftp">文件传输</button>
+        </div>
+        <div id="tabbar"></div>
+      </div>
+
+      <section class="workspace">
+        <div id="empty-state" class="welcome">
+          <div class="create-host-card">
+            <div class="welcome-icon" aria-hidden="true">›_</div>
+            <h1>连接服务器</h1>
+            <p>输入 <code>ssh user@host -p 22</code> 快速连接，或从下方最近主机中选择。</p>
+            <form id="create-host-form" class="create-host-form">
+              <div class="command-input">
+                <span class="command-prompt" aria-hidden="true">›</span>
+                <input id="create-host-input" type="text" placeholder="ssh user@host -p 22" aria-label="主机地址或 SSH 命令">
+              </div>
+              <button id="create-host-submit" class="btn primary continue-button" type="submit">连接</button>
+            </form>
+            <div id="recent-list" class="recent-list hidden"></div>
+            <p class="shortcut-hint" id="shortcut-hint"></p>
+          </div>
+        </div>
+        <div class="terminal-host" id="terminal-host">
+          <div id="terminal-container" class="terminal-container"></div>
+        </div>
+        <div id="secondary-view" class="secondary-view hidden"></div>
+      </section>
+    </main>
+
+    <footer id="statusbar">
+      <span id="status-left">就绪</span>
+      <span id="status-right"></span>
+    </footer>
+  </div>
+
+  <!-- 终端内查找浮层 -->
+  <div id="find-overlay" class="find-overlay hidden">
+    <input id="find-input" type="text" placeholder="在终端中查找…" aria-label="在终端中查找">
+    <span id="find-count"></span>
+    <button id="find-close" type="button" title="关闭 (Esc)">✕</button>
+  </div>
+
+  <!-- 临时连接认证对话框（不保存，即用即走） -->
+  <dialog id="adhoc-dialog">
+    <form class="confirm-form" method="dialog">
+      <h2>临时连接</h2>
+      <p id="adhoc-target"></p>
+      <label>认证方式
+        <select id="adhoc-auth">
+          <option value="password" selected>密码</option>
+          <option value="key">私钥</option>
+        </select>
+      </label>
+      <div id="adhoc-password">
+        <label>密码
+          <input id="adhoc-pass" type="password" autocomplete="off">
+        </label>
+      </div>
+      <div id="adhoc-key" class="hidden">
+        <label>私钥文件
+          <div class="row">
+            <input id="adhoc-keypath" class="grow" type="text" placeholder="/path/to/id_rsa">
+            <button id="adhoc-browse" class="btn" type="button">浏览…</button>
+          </div>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button id="adhoc-cancel" class="btn" type="button">取消</button>
+        <button id="adhoc-connect" class="btn primary" type="button">连接</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 新建/编辑连接对话框 -->
+  <dialog id="conn-dialog">
+    <form id="conn-form" method="dialog">
+      <h2 id="dialog-title">新建连接</h2>
+      <label>名称
+        <input id="f-name" type="text" placeholder="例如：生产服务器">
+      </label>
+      <div class="row">
+        <label class="grow">主机
+          <input id="f-host" type="text" placeholder="host 或 IP">
+        </label>
+        <label>端口
+          <input id="f-port" type="number" value="22" min="1" max="65535">
+        </label>
+      </div>
+      <label>用户名
+        <input id="f-user" type="text" placeholder="例如：root">
+      </label>
+      <label>认证方式
+        <select id="f-auth">
+          <option value="password" selected>密码</option>
+          <option value="key">私钥</option>
+        </select>
+      </label>
+      <div id="auth-password">
+        <label>密码
+          <input id="f-pass" type="password" autocomplete="off">
+        </label>
+        <small id="pass-hint"></small>
+      </div>
+      <div id="auth-key" class="hidden">
+        <label>私钥文件
+          <div class="row">
+            <input id="f-keypath" class="grow" type="text" placeholder="/path/to/id_rsa">
+            <button id="btn-browse" class="btn" type="button">浏览…</button>
+          </div>
+        </label>
+        <label>私钥口令
+          <input id="f-keypass" type="password" autocomplete="off">
+        </label>
+        <small id="keypass-hint"></small>
+      </div>
+      <div class="dialog-actions">
+        <button id="btn-cancel" class="btn" type="button">取消</button>
+        <button id="btn-test" class="btn" type="button">测试连接</button>
+        <button id="btn-save" class="btn primary" type="button">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 删除确认对话框 -->
+  <dialog id="delete-dialog">
+    <form class="confirm-form" method="dialog">
+      <h2>删除连接</h2>
+      <p>确定要删除该连接吗？此操作不可撤销。</p>
+      <div class="dialog-actions">
+        <button id="btn-delete-cancel" class="btn" type="button">取消</button>
+        <button id="btn-delete-confirm" class="btn danger" type="button">删除</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 新建指令对话框 -->
+  <dialog id="cmd-dialog">
+    <form id="cmd-form" class="confirm-form" method="dialog">
+      <h2 id="cmd-dialog-title">新建指令</h2>
+      <label>指令名称
+        <input id="cmd-name" type="text" placeholder="例如：查看磁盘空间">
+      </label>
+      <label>命令内容
+        <textarea id="cmd-command" rows="4" placeholder="例如：df -h"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button id="btn-cmd-cancel" class="btn" type="button">取消</button>
+        <button id="btn-cmd-save" class="btn primary" type="button">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 端口转发规则对话框 -->
+  <dialog id="fwd-dialog">
+    <form id="fwd-form" class="confirm-form" method="dialog">
+      <h2 id="fwd-dialog-title">新建转发规则</h2>
+      <label>规则名称
+        <input id="fwd-name" type="text" placeholder="例如：MySQL 本地映射">
+      </label>
+      <label>类型
+        <select id="fwd-type">
+          <option value="local" selected>本地转发 (-L)</option>
+          <option value="remote">远程转发 (-R)</option>
+          <option value="dynamic">动态转发 (SOCKS)</option>
+        </select>
+      </label>
+      <label>绑定主机连接
+        <select id="fwd-connection"></select>
+      </label>
+      <div class="row">
+        <label class="grow">本地地址
+          <input id="fwd-local-host" type="text" value="127.0.0.1">
+        </label>
+        <label class="grow">本地端口
+          <input id="fwd-local-port" type="number" min="1" max="65535" placeholder="3306">
+        </label>
+      </div>
+      <div id="fwd-remote-fields">
+        <div class="row">
+          <label class="grow">远程主机
+            <input id="fwd-remote-host" type="text" placeholder="127.0.0.1">
+          </label>
+          <label class="grow">远程端口
+            <input id="fwd-remote-port" type="number" min="1" max="65535" placeholder="3306">
+          </label>
+        </div>
+      </div>
+      <p id="fwd-hint" class="hint"></p>
+      <div class="dialog-actions">
+        <button id="btn-fwd-cancel" class="btn" type="button">取消</button>
+        <button id="btn-fwd-save" class="btn primary" type="button">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="vendor/xterm.js"></script>
+  <script src="vendor/addon-fit.js"></script>
+  <script src="ui-shell.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "name": "sshbox",
+  "productName": "SSHBox",
+  "version": "1.0.0",
+  "description": "Termius 风格的本地 SSH 客户端（密码/密钥登录，无账号系统）",
+  "main": "main.js",
+  "author": "larryworkerone",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke",
+    "test": "node test/run-tests.js",
+    "pack": "node scripts/pack.js",
+    "pack:mac": "node scripts/pack.js --platform=darwin --arch=arm64",
+    "pack:win:x64": "node scripts/pack.js --platform=win32 --arch=x64",
+    "pack:win:arm64": "node scripts/pack.js --platform=win32 --arch=arm64",
+    "gen-icon": "node scripts/gen-icon.js"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "ssh2": "^1.17.0",
+    "xterm": "^5.3.0"
+  },
+  "devDependencies": {
+    "electron": "^44.0.0",
+    "electron-packager": "^17.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/larryworkerone/SSHBox.git"
+  },
+  "bugs": {
+    "url": "https://github.com/larryworkerone/SSHBox/issues"
+  },
+  "homepage": "https://github.com/larryworkerone/SSHBox",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ssh",
+    "electron",
+    "terminal",
+    "ssh-client",
+    "xterm",
+    "port-forwarding",
+    "developer-tools"
+  ]
+}

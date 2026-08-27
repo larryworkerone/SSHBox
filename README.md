@@ -1,0 +1,130 @@
+# SSHBox
+
+> 开源开发者服务器工作台 —— Termius 风格的本地 SSH 客户端
+
+SSHBox 是一款纯本地的 SSH 客户端，面向开发者与运维。它把「终端连接」「服务器管理」「命令中心」「端口转发」「密钥管理」整合到一个 macOS 原生调性的界面里。**无账号系统、无云端同步**，你的连接、密钥与操作日志全部保存在本机，密码使用系统钥匙串加密。
+
+<p align="center">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg">
+  <img alt="Electron" src="https://img.shields.io/badge/Electron-44-47848F.svg">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg">
+  <img alt="PRs Welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg">
+</p>
+
+---
+
+## ✨ 核心功能
+
+- **现代化 Design System**：深色主题、青蓝渐变、Lucide 风格线性图标，遵循 Apple HIG 与 Termius 交互范式。
+- **任务式侧边栏导航**：连接 / 服务器 / 命令 / 端口转发 / 密钥 / 历史，按开发者工作流组织。
+- **Raycast 式首页**：打开即「连接服务器」，输入 `ssh user@host -p 22` 一键快速连接，并展示最近连接。
+- **命令中心**：内置常用运维命令（磁盘/内存/进程/Docker），支持自定义快捷指令一键发送到终端。
+- **端口转发**：本地转发(-L)、远程转发(-R)、动态(SOCKS) 三类规则，连接建立后自动打通隧道，可随时启停。
+- **密钥管理**：集中管理 SSH 私钥，支持导入带口令的加密私钥。
+- **多标签终端**：多会话标签、终端内查找、复制/粘贴、窗口自适应。
+- **连接日志**：记录本机 SSH 连接与操作事件。
+
+## 📸 界面预览
+
+> 应用截图（实机运行效果）：
+
+| 连接首页 | 服务器管理 | 端口转发 |
+| :---: | :---: | :---: |
+| ![连接首页](docs/screenshots/home.png) | ![服务器](docs/screenshots/servers.png) | ![端口转发](docs/screenshots/forwarding.png) |
+
+*（截图请运行应用后通过 `Cmd+Shift+4` 截取并放置到 `docs/screenshots/` 目录，替换上面的占位引用）*
+
+## 🚀 快速开始
+
+### 环境要求
+
+- Node.js ≥ 18（Electron 44 自带运行时）
+- macOS 10.15+ / Windows 10+ / Linux
+
+### 安装与运行
+
+```bash
+git clone https://github.com/larryworkerone/SSHBox.git
+cd SSHBox
+npm install
+npm start
+```
+
+> `npm install` 会触发 `ssh2` 与 `cpu-features` 的原生编译（可选加速）。如遇原生模块构建失败，可忽略——应用仍可正常使用纯 JS 路径。
+
+## 🧪 测试与构建
+
+### 运行测试
+
+```bash
+# 集成测试（自动启动本地测试 SSH 服务器，验证认证/Shell 通道/错误处理）
+npm test
+
+# 冒烟测试（启动真实 Electron 渲染进程，端到端验证连接、端口转发 CRUD 与 DOM 结构）
+npm run smoke
+```
+
+### 打包应用
+
+```bash
+# 生成 macOS 图标（从 assets/icon.png 生成 build/icon.icns，依赖 sips + iconutil）
+npm run gen-icon
+
+# 打包 macOS (Apple Silicon)
+npm run pack:mac
+
+# 或按平台手动指定
+npm run pack -- --platform=darwin --arch=arm64
+```
+
+打包产物输出到 `release/` 目录。发布时可将 `release/darwin-arm64/SSHBox.app` 压缩为 `.zip` 或制作 `.dmg` 后上传到 GitHub Release。
+
+## 🛡️ 安全与隐私
+
+- **纯本地**：无账号、无云端、无遥测。所有数据存储于本机用户数据目录。
+- **密码加密**：登录密码使用 macOS Keychain / Windows DPAPI 加密存储（冒烟测试模式除外）。
+- **主机密钥校验**：首次连接时校验 SSH 主机指纹，防止中间人攻击（`known_hosts`）。
+- **密钥安全**：私钥文件仅按路径引用，内容不落盘副本。
+- **依赖审计**：生产依赖（ssh2 / xterm.js）`npm audit --omit=dev` 结果为 **0 漏洞**。
+
+> 已知开发期依赖 `electron-packager@17` 传递依赖 `extract-zip@2.0.1` 存在 1 个 high 级公告（GHSA-jmr9-qjv8-65gv，解压符号链接路径遍历），**仅影响打包阶段、不随应用分发**，且上游暂无修复版本。详情见 [SECURITY.md](SECURITY.md)。
+
+## 🏗️ 项目结构
+
+```
+SSHBox/
+├── main.js              # Electron 主进程（IPC、SSH 会话、端口转发隧道、存储）
+├── preload.js           # contextBridge 安全桥接
+├── renderer/            # 渲染进程
+│   ├── index.html       # 界面骨架
+│   ├── app.js           # 终端/连接/临时连接逻辑
+│   ├── ui-shell.js      # 导航视图/命令中心/端口转发/服务器管理
+│   ├── styles.css       # Design System 样式
+│   └── vendor/          # xterm.js 运行资源
+├── ssh/client.js        # ssh2 封装
+├── scripts/             # 打包与图标生成
+├── test/                # 集成测试与测试 SSH 服务器
+└── assets/              # 图标源文件
+```
+
+## 📄 License
+
+本项目基于 [MIT License](LICENSE) 开源，可自由使用、修改与商用。
+
+## 🙏 第三方开源协议
+
+本项目使用了以下开源项目，谨向作者致谢：
+
+| 依赖 | 协议 | 用途 |
+| --- | --- | --- |
+| [ssh2](https://github.com/mscdex/ssh2) (Brian White) | MIT | SSH 客户端核心 |
+| [xterm.js](https://github.com/xtermjs/xterm.js) | MIT | 终端渲染 |
+| [@xterm/addon-fit](https://github.com/xtermjs/xterm.js) | MIT | 终端自适应 |
+| [Electron](https://github.com/electron/electron) | MIT | 桌面应用框架 |
+| [electron-packager](https://github.com/electron/electron-packager) | BSD-2-Clause | 打包工具 |
+
+完整版权声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 🤝 贡献
+
+欢迎提交 Issue 与 Pull Request！请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 了解代码规范与提交流程。

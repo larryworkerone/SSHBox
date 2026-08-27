@@ -1,0 +1,66 @@
+name: 🐛 Bug 报告
+description: 报告一个缺陷，帮助我们改进
+title: "[Bug] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你花时间报告问题！请尽量提供详细信息，以便我们快速定位。
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      description: 可在「设置」页查看，或运行 `npm list sshbox`
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows 10/11
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 发生了什么？清晰描述缺陷现象
+      placeholder: 例如：点击「端口转发」的「新建规则」按钮没有反应
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 按顺序列出复现该问题的步骤
+      placeholder: |
+        1. 打开应用
+        2. 进入「端口转发」
+        3. 点击「新建规则」
+        4. 观察到无响应
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+      description: 你期望发生什么？
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 截图
+      description: 粘贴相关终端日志（`npm start` 控制台输出）或附上截图
+      render: shell
+  - type: textarea
+    id: context
+    attributes:
+      label: 补充信息
+      description: 任何有助于定位问题的上下文（如服务器类型、SSH 配置）

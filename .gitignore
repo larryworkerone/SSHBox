@@ -1,0 +1,51 @@
+# ===== 依赖 =====
+node_modules/
+
+# ===== 打包 / 构建产物 =====
+release/
+dist/
+out/
+.dmg-staging/
+build/
+coverage/
+*.tgz
+
+# ===== 环境变量与密钥（绝不上传） =====
+.env
+.env.*
+!.env.example
+config.json
+.npmrc
+
+# ===== 用户数据（本机生成，绝不上传） =====
+connections.json
+keys.json
+known_hosts.json
+forwards.json
+
+# ===== 私钥与证书 =====
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+id_ecdsa
+id_ecdsa.pub
+
+# ===== 自动化测试产物 =====
+.smoke-data/
+.smoke-home/
+
+# ===== 本地临时 / 垃圾 =====
+.trash/
+*.log
+.DS_Store
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+*.swp
+*~
