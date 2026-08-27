@@ -9,6 +9,7 @@ out/
 build/
 coverage/
 *.tgz
+cache/
 
 # ===== 环境变量与密钥（绝不上传） =====
 .env
