@@ -1,7 +1,7 @@
 {
   "name": "sshbox",
   "productName": "SSHBox",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Termius 风格的本地 SSH 客户端（密码/密钥登录，无账号系统）",
   "main": "main.js",
   "author": "larryworkerone",

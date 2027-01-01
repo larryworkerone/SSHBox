@@ -48,6 +48,7 @@ const SRC_IGNORE = [
   /^\/node_modules(\/|$)/,
   /^\/test\/(run-tests|integration-test)\.js$/,
   /^\/release(\/|$)/,
+  /^\/cache(\/|$)/,
   /^\/scripts(\/|$)/,
   /^\/\.smoke-data(\/|$)/,
   /^\/\.smoke-home(\/|$)/,
@@ -145,22 +146,33 @@ function findFile(root, name) {
   return result;
 }
 
-function findZip() {
+async function findZip() {
   const searchDirs = [
     path.join(APP_DIR, 'cache'),
     path.join(os.homedir(), 'Library', 'Caches', 'electron'),
     path.join(os.homedir(), '.cache', 'electron'),
+    // Windows: @electron/get 默认缓存目录
+    process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'electron', 'Cache') : null,
     '/tmp',
-  ];
+  ].filter(Boolean);
   for (const dir of searchDirs) {
     if (!fs.existsSync(dir)) continue;
     const found = findFile(dir, zipName);
     if (found) return found;
   }
+  // 直接按目标 platform/arch 下载（electron/install.js 只下宿主平台，
+  // 且 isInstalled 时直接退出，CI 上拿不到目标 zip）
   console.log('未找到 electron zip 缓存 (' + zipName + ')，尝试下载...');
-  execFileSync(process.execPath, [path.join(APP_DIR, 'node_modules', 'electron', 'install.js')], { stdio: 'inherit' });
-  const found2 = findFile(searchDirs[0], zipName);
-  if (found2) return found2;
+  const { downloadArtifact } = require('@electron/get');
+  const zipPath = await downloadArtifact({
+    version: electronVersion,
+    artifactName: 'electron',
+    platform,
+    arch,
+    cacheRoot: path.join(APP_DIR, 'cache'),
+    checksums: require(path.join(APP_DIR, 'node_modules', 'electron', 'checksums.json')),
+  });
+  if (zipPath && fs.existsSync(zipPath)) return zipPath;
   throw new Error('无法获取 electron zip: ' + zipName);
 }
 
@@ -173,12 +185,17 @@ async function main() {
   console.log('[pack] 平台', platform, arch, '| electron', electronVersion);
 
   // 1) 解压模板
-  const zip = findZip();
+  const zip = await findZip();
   console.log('[pack] 使用 electron zip:', zip);
   const tpl = path.join(templateTmp, 'tpl');
   fs.mkdirSync(tpl, { recursive: true });
   console.log('[pack] 解压模板...');
-  if (platform === 'win32') {
+  if (process.platform === 'win32') {
+    // Git for Windows 不带 unzip，用系统 PowerShell 解压
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      `Expand-Archive -LiteralPath '${zip.replace(/'/g, "''")}' -DestinationPath '${tpl.replace(/'/g, "''")}' -Force`],
+      { stdio: 'inherit' });
+  } else if (platform === 'win32') {
     execFileSync('unzip', ['-q', zip, '-d', tpl], { stdio: 'inherit' });
   } else {
     execFileSync('ditto', ['-x', '-k', zip, tpl], { stdio: 'inherit' });
@@ -291,7 +308,7 @@ async function main() {
     .replace(/<key>CFBundleName<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleName</key>\n\t<string>SSHBox</string>')
     .replace(/<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleDisplayName</key>\n\t<string>SSHBox</string>')
     .replace(/<key>CFBundleIdentifier<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleIdentifier</key>\n\t<string>local.sshbox</string>')
-    .replace(/<key>CFBundleShortVersionString<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleShortVersionString</key>\n\t<string>1.0.0</string>')
+    .replace(/<key>CFBundleShortVersionString<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleShortVersionString</key>\n\t<string>' + require(path.join(APP_DIR, 'package.json')).version + '</string>')
     .replace(/<key>CFBundleVersion<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleVersion</key>\n\t<string>1</string>');
   fs.writeFileSync(plistPath, plist);
   execFileSync('plutil', ['-lint', plistPath]);
