@@ -562,8 +562,8 @@ function updateStatus() {
   const conn = state.connections.find((c) => c.id === state.selectedId);
   const left = document.getElementById('status-left');
   const right = document.getElementById('status-right');
-  left.textContent = conn ? `已选: ${conn.name} (${conn.username}@${conn.host}:${conn.port})` : '就绪';
-  right.textContent = `${state.tabs.length} 个会话 · 数据仅存本机 (Keychain 加密)`;
+  left.textContent = conn ? `当前服务器: ${conn.name} (${conn.username}@${conn.host}:${conn.port})` : '就绪';
+  right.textContent = `${state.tabs.length} 个会话 · 数据仅存本机`;
 }
 
 /* --------------------------- 布局 --------------------------- */
@@ -667,7 +667,7 @@ function init() {
     const p = await api.pickKey();
     if (p) document.getElementById('adhoc-keypath').value = p;
   });
-  document.getElementById('shortcut-hint').textContent = navigator.platform.includes('Mac') ? '⌘N 新建 · ⌘F 搜索 · Delete 删除' : 'Ctrl+N 新建 · Ctrl+F 搜索 · Delete 删除';
+  document.getElementById('shortcut-hint').textContent = navigator.platform.includes('Mac') ? '⌘N 新建 · ⌘F 搜索 · 选中服务器后 Delete 删除' : 'Ctrl+N 新建 · Ctrl+F 搜索 · 选中服务器后 Delete 删除';
   api.onConnectionAction(({ action, id }) => {
     const conn = state.connections.find((item) => item.id === id);
     if (!conn) return;

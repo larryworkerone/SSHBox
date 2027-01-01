@@ -91,7 +91,6 @@ dialog::backdrop { background:rgba(8,9,12,.72); backdrop-filter:blur(3px); }
 
 
 /* 全界面中文化与视觉细节精修 */
-.sidebar-toolbar,
 #conn-count {
   display: none !important;
 }

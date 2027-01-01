@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    name: Build macOS (arm64)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Generate icon
+        run: npm run gen-icon
+      - name: Pack macOS app
+        run: npm run pack:mac
+      - name: Zip and checksum
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cd release/darwin-arm64
+          ditto -c -k --keepParent SSHBox.app "SSHBox-${VERSION}-mac-arm64.zip"
+          shasum -a 256 "SSHBox-${VERSION}-mac-arm64.zip" > "SSHBox-${VERSION}-mac-arm64.zip.sha256"
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/darwin-arm64/SSHBox-*-mac-arm64.zip
+            release/darwin-arm64/SSHBox-*-mac-arm64.zip.sha256
+          generate_release_notes: true
+
+  build-win:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Pack Windows app
+        run: npm run pack:win:x64
+      - name: Zip and checksum
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cd release/win32-x64
+          7z a -tzip "SSHBox-${VERSION}-win-x64.zip" SSHBox-win32-x64 > /dev/null
+          sha256sum "SSHBox-${VERSION}-win-x64.zip" > "SSHBox-${VERSION}-win-x64.zip.sha256"
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/win32-x64/SSHBox-*-win-x64.zip
+            release/win32-x64/SSHBox-*-win-x64.zip.sha256
+          generate_release_notes: true
